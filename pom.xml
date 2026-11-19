@@ -19,6 +19,11 @@
 
     <properties>
         <java.version>25</java.version>
+        <!-- Browser (Selenium) UI tests live in src/test/java/com/psychologist/uitests, see docs/ui-testing.md -->
+        <selenium.version>4.53.0</selenium.version>
+        <allure.version>2.35.6</allure.version>
+        <!-- Tests tagged "ui" need a running site and a browser, so the default build (CI "verify") skips them. -->
+        <ui.excluded.groups>ui</ui.excluded.groups>
     </properties>
 
     <dependencies>
@@ -45,6 +50,19 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- UI tests: browser automation and the Allure report (JUnit and AssertJ come from spring-boot-starter-test) -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>${selenium.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-jupiter</artifactId>
+            <version>${allure.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -53,6 +71,33 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludedGroups>${ui.excluded.groups}</excludedGroups>
+                </configuration>
+            </plugin>
+            <!-- Builds the Allure HTML report: ./mvnw -B allure:report (output: target/site/allure-maven-plugin). Not part of verify. -->
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+                <version>2.18.0</version>
+                <configuration>
+                    <reportVersion>2.35.1</reportVersion>
+                    <resultsDirectory>${project.basedir}/allure-results</resultsDirectory>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Run the UI tests: ./mvnw -B test -Pui-tests -Dgroups=smoke   (start the site first) -->
+        <profile>
+            <id>ui-tests</id>
+            <properties>
+                <ui.excluded.groups>none</ui.excluded.groups>
+            </properties>
+        </profile>
+    </profiles>
 </project>

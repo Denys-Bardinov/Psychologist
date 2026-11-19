@@ -14,7 +14,7 @@ The owner (Bardinov) knows Java well and nothing else in depth. Keep code simple
 - Build and check: `./mvnw -B verify` (this is what CI runs; it must pass before a PR is merged).
 - The app reads the port from `PORT` (default 8080).
 - Needs JDK 25 with `JAVA_HOME` set; otherwise the wrapper stops with "JAVA_HOME is not defined correctly".
-- Run one test class (running tests is allowed, editing them is not): `./mvnw -B test -Dtest=SiteTests`.
+- Run one test class: `./mvnw -B test -Dtest=<ClassName>`. UI tests (need the site running and a browser): `./mvnw -B test -Pui-tests -Dgroups=smoke`.
 - CI also runs `.github/scripts/build-site.sh`, which builds the static placeholder for GitHub Pages.
 
 ## Architecture (needs several files to see)
@@ -22,8 +22,10 @@ The owner (Bardinov) knows Java well and nothing else in depth. Keep code simple
 - **Repeating blocks are read from the messages files.** `content/PageContent` reads `services.N.*`, `portfolio.N.*`, `reviews.N.*` and `faq.N.*`, counting from 1. A block ends at the first number whose first field is missing (`title` for services and portfolio, `text` for reviews, `q` for FAQ), so a gap in the numbering silently hides every item after it.
 - **The booking form is a JSON API, not a Thymeleaf form post.** The form in `sections/booking.html` has `th:action="@{/api/booking}"`, and `site.js` validates it on the page, then sends the fields as JSON with `fetch`. `booking/BookingController` validates again with `@Valid`. A bad request gives 400 with `{"ok": false, "errors": {"name" | "contact" | "consent": <code>}}` (codes, not texts), but `site.js` does not read them: any non-OK response just shows the generic "fail" state with a retry button. Field values like `phone` arrive in lower case, which is why `spring.jackson.mapper.accept-case-insensitive-enums=true` is set.
 
-## Tests: do not touch
-Do not create, edit, move or delete anything under `src/test/`, and do not add test dependencies to `pom.xml`. Regression testing will be a separate framework (Java + Selenium, Page Object Model), built and owned separately. If a change breaks an existing test, stop and report it instead of changing the test.
+## Tests
+The browser UI test framework (Java, Selenium, JUnit 5, Allure, fluent Page Object Model) lives in `src/test/java/com/psychologist/uitests/`; the rules and structure are in `docs/ui-testing.md`. Selenium and Allure are test dependencies in the root `pom.xml`. UI tests are tagged `ui`, so the default `verify` skips them; run them with `-Pui-tests` against a running site.
+- Change `src/test/` and the test dependencies only in a task about the framework, and only after an explicit go-ahead. A site change (templates, CSS, JS, messages) does not touch them.
+- If a site change breaks an existing test, stop and report it instead of changing the test.
 
 ## Where things are
 | What | Where |
@@ -39,6 +41,7 @@ Do not create, edit, move or delete anything under `src/test/`, and do not add t
 | Booking form on the server | `src/main/java/com/psychologist/site/booking/` |
 | Design reference | `design/HANDOFF.md`, `design/source/` (exported canvas, read-only) |
 | CI/CD | `.github/workflows/`, `docs/ci-cd.md` |
+| UI test framework (Selenium) | `src/test/java/com/psychologist/uitests/`, described in `docs/ui-testing.md` |
 | Claude skills for this repo | `.claude/skills/<skill-name>/SKILL.md` (e.g. `psychologist-site-review` for PR reviews) |
 | Claude hooks | `.claude/settings.json` and `.claude/hooks/` (checks that uk and ru message keys match after an edit) |
 
