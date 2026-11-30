@@ -3,3 +3,6 @@ target/
 *.iml
 .vscode/
 .DS_Store
+allure-results/
+allure-report/
+.allure/

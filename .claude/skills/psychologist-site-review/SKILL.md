@@ -13,7 +13,7 @@ Review a change to the psychologist landing page (Java 25, Spring Boot 3, Thymel
 
 ## 2. Build check
 - Run `./mvnw -B verify`. Report the result. A red build is always the first finding.
-- Never edit, add or delete anything in `src/test/` or test dependencies in `pom.xml`, even to make the build pass. Tests belong to a separate Selenium framework. If an existing test fails, report it.
+- The Selenium UI test framework lives in `src/test/java/com/psychologist/uitests/` (see `docs/ui-testing.md`) and is changed only in a task about the framework. A site change (templates, CSS, JS, messages) must not touch `src/test/` or the test dependencies in `pom.xml`, and never edit a test just to make the build pass. If an existing test fails, report it.
 
 ## 3. Correctness (Java and Spring)
 - Booking form: validation annotations on `BookingRequest` match the form fields; errors return a useful response; no personal data (name, phone, email, message) is logged beyond what `LoggingBookingNotifier` already does; nothing sends requests to a new destination without the owner's decision.

@@ -32,6 +32,7 @@ Open http://localhost:8080 (redirects to `/uk/`; Russian is `/ru/`). Stop with C
 | Menu, slider, modal, form logic in the browser | `src/main/resources/static/js/site.js` |
 | Page routes, languages | `src/main/java/com/psychologist/site/web/` |
 | Booking form on the server | `src/main/java/com/psychologist/site/booking/` |
+| Browser (Selenium) UI tests | `src/test/java/com/psychologist/uitests/` (see [docs/ui-testing.md](docs/ui-testing.md)) |
 
 To add a service, portfolio work, review or FAQ item, add the next numbered keys (for example `services.4.title`, `services.4.text`, ...) to both messages files.
 
